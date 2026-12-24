@@ -1,4 +1,4 @@
-name: Publicar LUMEN v3
+name: Publicar LUMEN v4
 on:
   push:
     branches: [main]
@@ -20,12 +20,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Descomprimir apps
         run: |
-          mkdir -p site/network site/ai site/cloud site/store
+          mkdir -p site/network site/cloud site/store
           unzip -o LUMEN_NETWORK.zip -d site/network
-          unzip -o LUMEN_AI.zip -d site/ai
           unzip -o LUMEN_CLOUD.zip -d site/cloud
           unzip -o LUMEN_STORE.zip -d site/store
-          for d in network ai cloud store; do if [ ! -f site/$d/index.html ]; then inner=$(find site/$d -name index.html | head -1); dir=$(dirname "$inner"); cp -r "$dir"/. site/$d/; fi; done
+          for d in network cloud store; do if [ ! -f site/$d/index.html ]; then inner=$(find site/$d -name index.html | head -1); dir=$(dirname "$inner"); cp -r "$dir"/. site/$d/; fi; done
           printf '<meta http-equiv="refresh" content="0;url=network/">' > site/index.html
           find site -maxdepth 2 -name index.html
       - uses: actions/configure-pages@v5
