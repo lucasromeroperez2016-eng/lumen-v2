@@ -1,0 +1,37 @@
+name: Publicar LUMEN v2
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Descomprimir apps
+        run: |
+          mkdir -p site/network site/ai site/cloud site/store site/id
+          unzip -o LUMEN_NETWORK.zip -d site/network
+          unzip -o LUMEN_AI.zip -d site/ai
+          unzip -o LUMEN_CLOUD.zip -d site/cloud
+          unzip -o LUMEN_STORE.zip -d site/store
+          unzip -o LUMEN_ID.zip -d site/id
+          for d in network ai cloud store id; do if [ ! -f site/$d/index.html ]; then inner=$(find site/$d -name index.html | head -1); dir=$(dirname "$inner"); cp -a "$dir"/. site/$d/; fi; done
+          printf '<meta http-equiv="refresh" content="0;url=network/">' > site/index.html
+          find site -maxdepth 2 -name index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4
